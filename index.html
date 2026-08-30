@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stundenplan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1d1d1f;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        .header {
+            padding: 40px 40px 30px;
+            border-bottom: 1px solid #f5f5f7;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #666;
+        }
+
+        .content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .table-section {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #0071e3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0077ed;
+        }
+
+        .btn-secondary {
+            background: #e8e8ed;
+            color: #1d1d1f;
+        }
+
+        .btn-secondary:hover {
+            background: #d8d8e0;
+        }
+
+        .btn-danger {
+            background: #e8e8ed;
+            color: #1d1d1f;
+        }
+
+        .btn-danger:hover {
+            background: #d8d8e0;
+        }
+
+        .timetable {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .timetable th {
+            background: transparent;
+            color: #1d1d1f;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 15px;
+            border-bottom: 1px solid #e8e8ed;
+        }
+
+        .timetable td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f5f5f7;
+        }
+
+        .timetable tr:hover {
+            background: #fafafa;
+        }
+
+        .time-cell {
+            font-weight: 500;
+            color: #666666;
+            min-width: 70px;
+            font-size: 15px;
+        }
+
+        .subject-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d8d8dd;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .subject-input:disabled {
+            border: none;
+            background: transparent;
+            color: #1d1d1f;
+            padding: 8px 0;
+            cursor: default;
+        }
+
+        .subject-input:enabled:focus {
+            outline: none;
+            border-color: #0071e3;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+
+        .subject-input.frei {
+            color: #ff3b30;
+            text-decoration: line-through;
+        }
+
+        .days-section {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9fb;
+            border-radius: 12px;
+            border: 1px solid #e8e8ed;
+        }
+
+        .days-section.visible {
+            display: block;
+        }
+
+        .days-section h3 {
+            margin-bottom: 16px;
+            color: #1d1d1f;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .day-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .day-inputs input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d8d8dd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 15px;
+            background: white;
+        }
+
+        .day-inputs input:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+
+        .name-section {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9fb;
+            border-radius: 12px;
+            border: 1px solid #e8e8ed;
+        }
+
+        .name-section.visible {
+            display: block;
+        }
+
+        .name-section h3 {
+            margin-bottom: 16px;
+            color: #1d1d1f;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .name-section input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d8d8dd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 15px;
+            background: white;
+        }
+
+        .name-section input:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d8d8dd;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+
+        .modal-content button {
+            width: 100%;
+        }
+
+        .footer {
+            background: #f5f5f7;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e8e8ed;
+            font-size: 14px;
+            color: #666666;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal" id="nameModal">
+        <div class="modal-content">
+            <h2>Dein Name</h2>
+            <input type="text" id="modalNameInput" placeholder="Name eingeben" autofocus>
+            <button class="btn-primary" onclick="saveName()">Speichern</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Stundenplan</h1>
+            <p id="nameDisplay"></p>
+        </div>
+
+        <div class="content">
+            <div class="table-section">
+                <div class="controls">
+                    <button class="btn-primary" id="editBtn" onclick="toggleEditMode()">Bearbeiten</button>
+                    <button class="btn-secondary" id="addBtn" onclick="addHour()" style="display: none;">+ Stunde</button>
+                    <button class="btn-secondary" id="removeBtn" onclick="removeLastHour()" style="display: none;">- Stunde</button>
+                    <button class="btn-danger" id="clearBtn" onclick="clearAll()" style="display: none;">Löschen</button>
+                </div>
+
+                <table class="timetable" id="timetable">
+                    <thead>
+                        <tr>
+                            <th>Zeit</th>
+                            <th>Montag</th>
+                            <th>Dienstag</th>
+                            <th>Mittwoch</th>
+                            <th>Donnerstag</th>
+                            <th>Freitag</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetable-body">
+                    </tbody>
+                </table>
+
+                <div class="name-section" id="nameSection">
+                    <h3>Name</h3>
+                    <input type="text" id="editNameInput">
+                </div>
+
+                <div class="days-section" id="daysSection">
+                    <h3>Tage</h3>
+                    <div class="day-inputs">
+                        <input type="text" id="day-0" value="Montag">
+                        <input type="text" id="day-1" value="Dienstag">
+                        <input type="text" id="day-2" value="Mittwoch">
+                        <input type="text" id="day-3" value="Donnerstag">
+                        <input type="text" id="day-4" value="Freitag">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Official by Jamie
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'stundenplan_data';
+        const DAYS_STORAGE_KEY = 'stundenplan_days';
+        const NAME_STORAGE_KEY = 'stundenplan_name';
+
+        class Stundenplan {
+            constructor() {
+                this.timetable = this.loadFromStorage();
+                this.days = this.loadDaysFromStorage();
+                this.name = this.loadNameFromStorage();
+                this.isEditing = false;
+                this.colorMap = {};
+                
+                if (!this.name) {
+                    this.showNameModal();
+                } else {
+                    this.init();
+                }
+            }
+
+            init() {
+                this.render();
+                this.attachEventListeners();
+                this.updateNameDisplay();
+            }
+
+            loadFromStorage() {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                return stored ? JSON.parse(stored) : this.getDefaultTimetable();
+            }
+
+            loadDaysFromStorage() {
+                const stored = localStorage.getItem(DAYS_STORAGE_KEY);
+                return stored ? JSON.parse(stored) : ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+            }
+
+            loadNameFromStorage() {
+                return localStorage.getItem(NAME_STORAGE_KEY);
+            }
+
+            getDefaultTimetable() {
+                const hours = [];
+                for (let i = 1; i <= 8; i++) {
+                    hours.push({
+                        time: `${i}. Stunde`,
+                        subjects: ['', '', '', '', '']
+                    });
+                }
+                return hours;
+            }
+
+            saveToStorage() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.timetable));
+            }
+
+            saveDaysToStorage() {
+                localStorage.setItem(DAYS_STORAGE_KEY, JSON.stringify(this.days));
+                this.saveToStorage();
+            }
+
+            saveNameToStorage() {
+                localStorage.setItem(NAME_STORAGE_KEY, this.name);
+                this.updateNameDisplay();
+            }
+
+            updateNameDisplay() {
+                const nameDisplay = document.getElementById('nameDisplay');
+                if (this.name) {
+                    nameDisplay.textContent = `von ${this.name}`;
+                }
+            }
+
+            showNameModal() {
+                document.getElementById('nameModal').classList.add('show');
+            }
+
+            getColorForSubject(subject) {
+                if (!subject || subject.toLowerCase() === 'frei') {
+                    return null;
+                }
+
+                if (!this.colorMap[subject]) {
+                    const colors = [
+                        '#FFE5E5', '#E5F3FF', '#E5FFE5', '#FFEBE5', '#F5E5FF',
+                        '#FFFFE5', '#E5FFFF', '#FFE5F5', '#F5FFE5', '#E5F5FF'
+                    ];
+                    const hash = subject.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                    this.colorMap[subject] = colors[hash % colors.length];
+                }
+                return this.colorMap[subject];
+            }
+
+            render() {
+                this.renderTable();
+                this.renderDayInputs();
+                this.updateEditMode();
+            }
+
+            renderTable() {
+                const tbody = document.getElementById('timetable-body');
+                tbody.innerHTML = '';
+
+                this.timetable.forEach((hour, hourIndex) => {
+                    const row = document.createElement('tr');
+                    
+                    const timeCell = document.createElement('td');
+                    timeCell.className = 'time-cell';
+                    timeCell.textContent = hour.time;
+                    row.appendChild(timeCell);
+
+                    hour.subjects.forEach((subject, dayIndex) => {
+                        const cell = document.createElement('td');
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'subject-input';
+                        input.value = subject;
+                        input.disabled = true;
+                        input.placeholder = `${this.days[dayIndex]} ${hourIndex + 1}. Stunde`;
+                        
+                        if (subject.toLowerCase() === 'frei') {
+                            input.classList.add('frei');
+                        } else {
+                            const color = this.getColorForSubject(subject);
+                            if (color) {
+                                input.style.backgroundColor = color;
+                            }
+                        }
+                        
+                        input.addEventListener('input', (e) => {
+                            this.timetable[hourIndex].subjects[dayIndex] = e.target.value;
+                            this.saveToStorage();
+                            
+                            // Update styling without re-rendering
+                            const value = e.target.value;
+                            if (value.toLowerCase() === 'frei') {
+                                input.classList.add('frei');
+                                input.style.backgroundColor = '';
+                            } else {
+                                input.classList.remove('frei');
+                                const color = this.getColorForSubject(value);
+                                input.style.backgroundColor = color || '';
+                            }
+                        });
+
+                        cell.appendChild(input);
+                        row.appendChild(cell);
+                    });
+
+                    tbody.appendChild(row);
+                });
+            }
+
+            attachEventListeners() {
+                this.days.forEach((_, index) => {
+                    const input = document.getElementById(`day-${index}`);
+                    if (input) {
+                        input.addEventListener('input', (e) => {
+                            this.days[index] = e.target.value;
+                            this.saveDaysToStorage();
+                        });
+                    }
+                });
+
+                const editNameInput = document.getElementById('editNameInput');
+                if (editNameInput) {
+                    editNameInput.addEventListener('input', (e) => {
+                        this.name = e.target.value;
+                        this.saveNameToStorage();
+                    });
+                }
+            }
+
+            renderDayInputs() {
+                this.days.forEach((day, index) => {
+                    const input = document.getElementById(`day-${index}`);
+                    if (input) {
+                        input.value = day;
+                        input.disabled = true;
+                    }
+                });
+
+                const editNameInput = document.getElementById('editNameInput');
+                if (editNameInput) {
+                    editNameInput.value = this.name || '';
+                    editNameInput.disabled = true;
+                }
+            }
+
+            toggleEditMode() {
+                this.isEditing = !this.isEditing;
+                this.updateEditMode();
+            }
+
+            updateEditMode() {
+                const allInputs = document.querySelectorAll('.subject-input');
+                const dayInputs = document.querySelectorAll('.day-inputs input');
+                const editNameInput = document.getElementById('editNameInput');
+                const editBtn = document.getElementById('editBtn');
+                const addBtn = document.getElementById('addBtn');
+                const removeBtn = document.getElementById('removeBtn');
+                const clearBtn = document.getElementById('clearBtn');
+                const daysSection = document.getElementById('daysSection');
+                const nameSection = document.getElementById('nameSection');
+
+                allInputs.forEach(input => {
+                    input.disabled = !this.isEditing;
+                });
+
+                dayInputs.forEach(input => {
+                    input.disabled = !this.isEditing;
+                });
+
+                if (editNameInput) {
+                    editNameInput.disabled = !this.isEditing;
+                }
+
+                if (this.isEditing) {
+                    daysSection.classList.add('visible');
+                    nameSection.classList.add('visible');
+                    addBtn.style.display = 'block';
+                    removeBtn.style.display = 'block';
+                    clearBtn.style.display = 'block';
+                    editBtn.textContent = 'Speichern';
+                } else {
+                    daysSection.classList.remove('visible');
+                    nameSection.classList.remove('visible');
+                    addBtn.style.display = 'none';
+                    removeBtn.style.display = 'none';
+                    clearBtn.style.display = 'none';
+                    editBtn.textContent = 'Bearbeiten';
+                }
+            }
+
+            addHour() {
+                this.timetable.push({
+                    time: `${this.timetable.length + 1}. Stunde`,
+                    subjects: ['', '', '', '', '']
+                });
+                this.saveToStorage();
+                this.renderTable();
+            }
+
+            removeLastHour() {
+                if (this.timetable.length > 1) {
+                    this.timetable.pop();
+                    this.saveToStorage();
+                    this.renderTable();
+                }
+            }
+
+            clearAll() {
+                if (confirm('Möchtest du wirklich den gesamten Stundenplan löschen?')) {
+                    this.timetable = this.getDefaultTimetable();
+                    this.timetable.forEach(hour => {
+                        hour.subjects = ['', '', '', '', ''];
+                    });
+                    this.saveToStorage();
+                    this.renderTable();
+                }
+            }
+        }
+
+        let app;
+
+        function saveName() {
+            const input = document.getElementById('modalNameInput');
+            const name = input.value.trim();
+            
+            if (name) {
+                localStorage.setItem(NAME_STORAGE_KEY, name);
+                document.getElementById('nameModal').classList.remove('show');
+                app = new Stundenplan();
+            }
+        }
+
+        function toggleEditMode() {
+            app.toggleEditMode();
+        }
+
+        function addHour() {
+            app.addHour();
+        }
+
+        function removeLastHour() {
+            app.removeLastHour();
+        }
+
+        function clearAll() {
+            app.clearAll();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const storedName = localStorage.getItem(NAME_STORAGE_KEY);
+            if (storedName) {
+                app = new Stundenplan();
+            } else {
+                app = new Stundenplan();
+            }
+
+            document.getElementById('modalNameInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveName();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
